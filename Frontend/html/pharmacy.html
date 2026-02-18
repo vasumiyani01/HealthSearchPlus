@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en" class="overflow-x-hidden">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy Dashboard | HealthSearch+</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link
+        href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23135bec'&gt;&lt;path d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15l-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9l-7 7z'/&gt;&lt;/svg&gt;"
+        rel="icon" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pharmacy.css') }}">
+    <script>
+        window.PHARMACY_NAME = "{{ session['name'] }}";
+        window.PHARMACY_ADDRESS = "{{ user['address'] if user else '' }}";
+        window.PHARMACY_CITY = "{{ user['city'] if user else '' }}";
+        window.PHARMACY_PINCODE = "{{ user['pincode'] if user else '' }}";
+    </script>
+    <script src="{{ url_for('static', filename='js/pharmacy.js') }}"></script>
+
+    <!-- Data Injection to avoid JS syntax errors -->
+    <script id="pharmacy-data" type="application/json">
+        {
+            "medicines": {{ medicines | selectattr('pharmacy_price', 'ne', None) | list | tojson | safe }},
+            "recentBills": {{ recent_bills | tojson | safe }},
+            "nextInvoiceId": {{ next_invoice_id | tojson | safe }}
+        }
+    </script>
+
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 transition-colors duration-300 overflow-x-hidden">
+    <aside id="sidebar"
+        class="fixed top-0 left-0 h-screen w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 z-50 transition-all duration-300 overflow-hidden transform -translate-x-full md:translate-x-0 md:w-20">
+        <div class="p-6 flex items-center gap-3 cursor-pointer justify-center" onclick="toggleSidebar()">
+            <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shrink-0"><span
+                    class="material-symbols-outlined text-white">health_and_safety</span></div>
+            <span id="logo-text"
+                class="text-xl font-extrabold hidden whitespace-nowrap transition-opacity duration-300">HealthSearch<span
+                    class="text-primary">+</span></span>
+        </div>
+        <nav class="mt-8 px-4 space-y-2">
+            <a href="javascript:void(0)" id="nav-dashboard" onclick="showSection('dashboard')"
+                class="sidebar-item-active flex items-center gap-3 px-4 py-3 rounded-xl font-semibold"
+                title="Dashboard">
+                <span class="material-symbols-outlined">dashboard</span><span
+                    class="sidebar-text hidden whitespace-nowrap">Dashboard</span>
+            </a>
+            <a href="javascript:void(0)" id="nav-inventory" onclick="showSection('inventory')"
+                class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-primary rounded-xl"
+                title="Inventory Library">
+                <span class="material-symbols-outlined">inventory_2</span><span
+                    class="sidebar-text hidden whitespace-nowrap">Inventory</span>
+            </a>
+            <a href="javascript:void(0)" id="nav-orders" onclick="showSection('orders')"
+                class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-primary rounded-xl"
+                title="Order Requests">
+                <span class="material-symbols-outlined">list_alt</span><span
+                    class="sidebar-text hidden whitespace-nowrap">Orders Requests</span>
+            </a>
+            <a href="javascript:void(0)" id="nav-billing" onclick="showSection('billing')"
+                class="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-primary rounded-xl"
+                title="Billing System">
+                <span class="material-symbols-outlined">receipt</span><span
+                    class="sidebar-text hidden whitespace-nowrap">Billing System</span>
+            </a>
+        </nav>
+
+    </aside>
+
+    <main id="main-content"
+        class="ml-0 md:ml-20 p-4 md:p-8 min-h-screen transition-all duration-300 max-w-full overflow-x-hidden relative">
+        <header class="flex items-center justify-between mb-6 md:mb-10">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()"
+                    class="md:hidden p-2 text-slate-600 dark:text-slate-300 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <div>
+                    <h2 class="text-lg md:text-3xl font-extrabold whitespace-nowrap">Welcome, {{ session['name'] }}!
+                    </h2>
+                    <p class="text-xs md:text-base text-slate-500 font-medium">Manage your pharmacy operations.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 md:gap-4">
+                <div class="pb-2">
+                    <button
+                        class="bg-primary hover:bg-blue-600 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 active:scale-95 text-white text-sm font-bold w-9 h-9 md:w-11 md:h-11 rounded-full transition-all shadow-md shadow-primary/20 flex items-center justify-center"
+                        onclick="document.documentElement.classList.toggle('dark')">
+                        <span class="material-symbols-outlined !text-lg md:!text-xl dark:hidden">dark_mode</span>
+                        <span class="material-symbols-outlined !text-lg md:!text-xl hidden dark:block">light_mode</span>
+                    </button>
+                </div>
+                <div class="relative group pb-2">
+                    <div id="profile-button" onclick="toggleDropdown()"
+                        class="p-1 pr-3 md:pr-4 bg-white dark:bg-slate-800 border border-slate-200 rounded-full flex items-center gap-2 md:gap-3 cursor-pointer transition-transform hover:scale-[1.02]">
+                        <div
+                            class="w-8 h-8 md:w-10 md:h-10 bg-primary rounded-full flex items-center justify-center text-white text-xs md:text-sm font-bold">
+                            {{ session['name'][0] | upper }}</div>
+                        <div class="flex flex-col"><span class="text-xs font-bold text-slate-400 capitalize">{{
+                                session['user_type'] }}</span><span class="text-sm font-bold">{{ session['name']
+                                }}</span>
+                        </div>
+                    </div>
+                    <!-- Dropdown -->
+                    <div id="profile-dropdown"
+                        class="absolute right-0 top-full mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden hidden z-50">
+                        <a href="javascript:void(0)" onclick="openProfileModal()"
+                            class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-primary transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">person</span>
+                            Profile
+                        </a>
+                        <div class="h-px bg-slate-100 dark:bg-slate-700 mx-2"></div>
+                        <a href="/logout"
+                            class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">logout</span>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {% if profile_incomplete %}
+        <div class="mb-8 bg-gradient-to-r from-orange-50 to-orange-100 dark:from-orange-900/40 dark:to-orange-900/20 border border-orange-200 dark:border-orange-800 p-5 rounded-2xl flex items-center justify-between gap-4 cursor-pointer hover:shadow-lg transition-all"
+            onclick="openProfileModal()">
+            <div class="flex items-center gap-4">
+                <div
+                    class="bg-white dark:bg-orange-800 p-3 rounded-xl text-orange-600 dark:text-orange-200 shadow-sm border border-orange-100 dark:border-orange-700">
+                    <span class="material-symbols-outlined text-2xl">warning</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-orange-900 dark:text-orange-100 text-lg">Complete Your Pharmacy Profile
+                    </h3>
+                    <p class="text-sm text-orange-700 dark:text-orange-300">Set up your business address and contact
+                        details to help citizens find you more easily.</p>
+                </div>
+            </div>
+            <div
+                class="bg-white/50 dark:bg-black/20 p-2 rounded-full hover:bg-white dark:hover:bg-black/40 transition-colors">
+                <span class="material-symbols-outlined text-orange-600 dark:text-orange-300">arrow_forward</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <div id="dashboard-view">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div onclick="showSection('inventory')"
+                    class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-12 h-12 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                            <span class="material-symbols-outlined !text-3xl">inventory_2</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase">Inventory</p>
+                    <h3 class="text-2xl font-extrabold mt-1 text-slate-800 dark:text-slate-100">Catalogue</h3>
+                </div>
+                <div onclick="showSection('orders')"
+                    class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400">
+                            <span class="material-symbols-outlined !text-3xl">shopping_cart</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase">Total Online Orders
+                    </p>
+                    <h3 class="text-2xl font-extrabold mt-1 text-slate-800 dark:text-slate-100">{{ total_orders }}</h3>
+                </div>
+                <div onclick="showSection('billing')"
+                    class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-md transition-all cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div
+                            class="w-12 h-12 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                            <span class="material-symbols-outlined !text-3xl">receipt</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase">Billing System</p>
+                    <h3 class="text-2xl font-extrabold mt-1 text-slate-800 dark:text-slate-100">Make a Bill</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory View -->
+        <!-- Inventory View -->
+        <div id="inventory-view" class="hidden animate-fade-in">
+            <div class="mb-8">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-black text-slate-800 dark:text-white">Inventory Management</h2>
+                    <p class="text-sm text-slate-500 font-medium">Manage your medicine stock.</p>
+                </div>
+
+                <div
+                    class="flex flex-wrap items-center gap-4 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-3xl border border-slate-100 dark:border-slate-700/50 shadow-sm">
+
+                    <!-- Filter Label -->
+                    <div class="flex items-center gap-2 ml-1">
+                        <span class="material-symbols-outlined text-primary text-xl">tune</span>
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Filters</span>
+                    </div>
+
+                    <select id="rx-filter" onchange="searchInventory()"
+                        class="px-4 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-semibold shadow-sm cursor-pointer hover:border-primary transition-all">
+                        <option value="all">All Prescription</option>
+                        <option value="Yes">Rx Required</option>
+                        <option value="No">Not Required</option>
+                    </select>
+
+                    <select id="stock-filter" onchange="searchInventory()"
+                        class="px-4 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-semibold shadow-sm cursor-pointer hover:border-primary transition-all">
+                        <option value="all">All Stock Status</option>
+                        <option value="instock">In Stock</option>
+                        <option value="outofstock">Out of Stock</option>
+                    </select>
+
+                    <div class="h-8 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden lg:block"></div>
+
+                    <!-- Sort Section -->
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-indigo-500 text-xl">sort</span>
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sort By</span>
+                        <select id="inventory-sort" onchange="searchInventory()"
+                            class="px-4 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 outline-none font-semibold shadow-sm cursor-pointer hover:border-primary transition-all">
+                            <option value="az">Name: A-Z</option>
+                            <option value="za">Name: Z-A</option>
+                            <option value="stock-asc">Stock: Low to High</option>
+                            <option value="stock-desc">Stock: High to Low</option>
+                        </select>
+                    </div>
+
+                    <div class="h-8 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden lg:block"></div>
+
+                    <!-- Search Bar with Button -->
+                    <div class="relative flex-1 min-w-[300px] flex gap-2">
+                        <div class="relative flex-1">
+                            <span
+                                class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 material-symbols-outlined text-lg">search</span>
+                            <input type="text" id="inventory-search" oninput="searchInventory()"
+                                placeholder="Search medicines by name..."
+                                class="w-full pl-10 pr-4 py-2.5 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all shadow-sm font-medium">
+                        </div>
+                        <button onclick="searchInventory()"
+                            class="px-6 py-2.5 bg-primary text-white text-xs font-bold rounded-xl shadow-lg shadow-primary/20 hover:bg-blue-600 active:scale-[0.98] transition-all flex items-center gap-2 shrink-0">
+                            <span>Search</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6" id="inventory-grid">
+                {% if medicines %}
+                {% for med in medicines %}
+                <div class="glass-card p-5 rounded-2xl flex flex-col md:flex-row gap-4 hover:shadow-md transition-all group inventory-item"
+                    data-rx="{{ med.prescription_required }}" data-stock="{{ med.stock if med.stock else 0 }}">
+                    <div
+                        class="w-full md:w-32 h-32 bg-slate-50 dark:bg-slate-800 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border border-slate-100 dark:border-slate-700 relative">
+                        {% if med.image %}
+                        <img src="{{ med.image }}" alt="{{ med.name }}" class="w-full h-full object-cover">
+                        {% else %}
+                        <span class="material-symbols-outlined text-4xl text-slate-300">medication</span>
+                        {% endif %}
+                        <div class="absolute top-2 left-2">
+                            <span
+                                class="w-6 h-6 flex items-center justify-center bg-black/60 text-white text-[10px] font-bold rounded-full backdrop-blur-sm">
+                                {{ loop.index }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <h4 class="font-bold text-lg text-slate-800 dark:text-slate-100 truncate inventory-name"
+                                        title="{{ med.name }}">{{ med.name }}</h4>
+                                    <p class="text-sm text-slate-500 truncate">{{ med.manufacturer }}</p>
+                                </div>
+                                {% if med.prescription_required in ['Yes', 'yes', 'YES', 1, true] %}
+                                <span
+                                    class="px-2 py-1 rounded-lg text-xs font-bold border shrink-0 bg-red-50 text-red-600 border-red-100">
+                                    Rx Required
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            <span
+                                class="inline-block text-xs bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2.5 py-1 rounded-lg font-medium mb-3">
+                                {{ med.category }}
+                            </span>
+                        </div>
+
+                        <div
+                            class="grid grid-cols-4 gap-2 text-xs text-slate-500 border-t border-slate-100 dark:border-slate-700 pt-3 mt-auto">
+                            <div>
+                                <span class="block font-bold text-slate-400 text-[10px] uppercase">MFG</span>
+                                <span class="font-medium text-slate-700 dark:text-slate-300">{{ med.mfg_date if
+                                    med.mfg_date else 'NA' }}</span>
+                            </div>
+                            <div class="pl-2">
+                                <span class="block font-bold text-slate-400 text-[10px] uppercase">EXP</span>
+                                <span class="font-medium text-red-500">{{ med.exp_date if med.exp_date else 'NA'
+                                    }}</span>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-slate-400 text-[10px] uppercase">Stock</span>
+                                <span class="font-bold text-primary text-sm">{{ med.stock if med.stock else '0' }}
+                                    units</span>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-slate-400 text-[10px] uppercase">Price</span>
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">₹{{ med.price if
+                                    med.price else '0' }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex md:flex-col gap-2 md:w-32 shrink-0 border-t md:border-t-0 md:border-l border-slate-100 dark:border-slate-700 pt-4 md:pt-0 md:pl-4 justify-center">
+                        <button onclick="openEditMedicineModal(this)" data-id="{{ med.id }}" data-name="{{ med.name }}"
+                            data-mfg="{{ med.mfg_date }}" data-exp="{{ med.exp_date }}" data-stock="{{ med.stock }}"
+                            data-price="{{ med.price }}"
+                            class="flex-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-sm font-bold py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-lg">edit_note</span>
+                            <span class="md:hidden lg:inline">Edit</span>
+                        </button>
+                        <button onclick="clearMedicineDetails('{{ med.id }}', '{{ med.name }}')"
+                            class="flex-1 bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20 text-red-500 text-sm font-bold py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-lg">layers_clear</span>
+                            <span class="md:hidden lg:inline">Clear</span>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-span-full text-center p-8 text-slate-500">
+                    <span class="material-symbols-outlined text-4xl mb-2">inventory_2</span>
+                    <p>No medicines found in database.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div id="inventory-no-results" class="hidden p-12 text-center text-slate-500">
+                <span class="material-symbols-outlined text-6xl mb-4 text-slate-300">search_off</span>
+                <p class="text-lg font-bold">No medicines match your search.</p>
+            </div>
+        </div>
+
+        <!-- Orders View -->
+        <div id="orders-view" class="hidden animate-fade-in">
+            <div class="mb-8">
+                <div class="flex items-center gap-4 mb-6">
+                    <div
+                        class="w-14 h-14 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-sm border border-blue-100 dark:border-blue-800">
+                        <span class="material-symbols-outlined text-3xl">list_alt</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 dark:text-white">Order Requests</h2>
+                        <p class="text-sm text-slate-500 font-medium">Manage online orders from citizens.</p>
+                    </div>
+                </div>
+
+                {% if online_orders %}
+                <div class="grid grid-cols-1 gap-6">
+                    {% for order in online_orders %}
+                    <div
+                        class="glass-card p-6 rounded-3xl shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 border border-transparent hover:border-primary/20">
+                        <!-- Left: Info -->
+                        <div class="flex items-start gap-4">
+                            <div
+                                class="w-12 h-12 bg-blue-50 dark:bg-blue-900/30 rounded-2xl flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0">
+                                <span class="material-symbols-outlined">receipt_long</span>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-800 dark:text-white">Order #{{ order.invoice_no
+                                    }}</h3>
+                                <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">{{
+                                    order.customer_name }}</p>
+                                <p class="text-xs text-slate-400 mt-1">{{ order.bill_date.strftime('%d-%m-%Y') }} &bull;
+                                    {{
+                                    order.medicine_list|length }} Items</p>
+                                <p class="text-xs text-slate-400">{{ order.customer_mobile }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Amount, Status, Actions -->
+                        <div class="flex items-center gap-6 justify-between md:justify-end w-full md:w-auto">
+                            <div class="text-right">
+                                <p class="font-extrabold text-lg text-primary">₹{{ order.total_amount }}</p>
+                                <span class="px-3 py-1 rounded-lg text-xs font-bold uppercase
+                                    {{ 'bg-yellow-50 text-yellow-600' if order.status == 'Pending' else 
+                                       'bg-green-50 text-green-600' if order.status == 'Delivered' else 
+                                       'bg-blue-50 text-blue-600' }}">
+                                    {{ order.status }}
+                                </span>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <!-- View Details -->
+                                <button
+                                    onclick="viewPharmacyOrderDetails('{{ order.invoice_no }}', '{{ order.customer_name }}', '{{ order.medicine_list|tojson|forceescape }}')"
+                                    class="px-5 py-2.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50 active:scale-95 transition-all flex items-center gap-2"
+                                    title="View Details">
+                                    <span class="material-symbols-outlined text-lg">visibility</span>
+                                    <span class="text-sm font-bold">View</span>
+                                </button>
+
+                                <!-- Delivered Button -->
+                                <button onclick="markOrderDelivered(this, '{{ order.invoice_no }}')"
+                                    class="px-5 py-2.5 bg-emerald-500 text-white text-sm font-bold rounded-xl flex items-center gap-2 transition-all {{ 'opacity-50 cursor-not-allowed grayscale' if order.status|trim == 'Delivered' else 'hover:bg-emerald-600 shadow-lg shadow-emerald-500/20 active:scale-95' }}"
+                                    {{ 'disabled' if order.status|trim=='delivered' }}>
+                                    <span class="material-symbols-outlined text-lg">check_circle</span>
+                                    Delivered
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="glass-card p-12 rounded-[2rem] text-center flex flex-col items-center justify-center">
+                    <div
+                        class="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-300 mb-6">
+                        <span class="material-symbols-outlined text-5xl">shopping_cart_off</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2">No Order Requests</h3>
+                    <p class="text-slate-500 max-w-sm">You haven't received any online orders yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Billing View -->
+        <div id="billing-view" class="hidden animate-fade-in">
+            <!-- Header with Order ID -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div class="flex items-center gap-4">
+                    <div
+                        class="w-14 h-14 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-sm border border-indigo-100 dark:border-indigo-800">
+                        <span class="material-symbols-outlined text-3xl">receipt_long</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 dark:text-white">Billing System</h2>
+                        <p class="text-sm text-slate-500 font-medium">Create and manage internal invoices.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button onclick="showViewBills()"
+                        class="bg-primary hover:bg-blue-600 text-white font-bold px-6 py-4 rounded-2xl shadow-lg shadow-primary/30 transition-all flex items-center gap-2 active:scale-95">
+                        <span class="material-symbols-outlined">visibility</span>
+                        <span class="hidden sm:inline">View All Bills</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customer Details Form -->
+            <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
+                <div class="lg:col-span-1">
+                    <div class="glass-card p-10 rounded-[2.5rem] shadow-sm relative overflow-hidden">
+                        <div
+                            class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none">
+                        </div>
+
+                        <div class="flex items-center justify-between mb-8">
+                            <h3 class="text-xl font-bold flex items-center gap-2 text-slate-800 dark:text-white">
+                                <span class="material-symbols-outlined text-primary">receipt</span>
+                                Invoice Creator
+                            </h3>
+                            <div
+                                class="bg-slate-100 dark:bg-slate-900 px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col gap-1.5 min-w-[170px]">
+                                <div class="flex justify-between items-center gap-4">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Invoice
+                                        No</span>
+                                    <span id="display-invoice-no" class="text-sm font-black text-primary">{{
+                                        next_invoice_id if next_invoice_id is defined else '1' }}</span>
+                                </div>
+                                <div class="h-[1px] bg-slate-200 dark:bg-slate-800"></div>
+                                <div class="flex justify-between items-center gap-4">
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Bill
+                                        Date</span>
+                                    <span id="display-bill-date"
+                                        class="text-sm font-black text-primary">--/--/----</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="bill-form" class="space-y-8">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div>
+                                    <label
+                                        class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Customer
+                                        Name</label>
+                                    <input type="text" id="bill-customer-name" placeholder="Enter full name"
+                                        class="w-full px-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-primary/10 transition-all outline-none text-lg">
+                                </div>
+                                <div>
+                                    <label
+                                        class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Contact
+                                        Number</label>
+                                    <div class="relative">
+                                        <span
+                                            class="absolute left-6 top-1/2 -translate-y-1/2 text-lg font-mono font-bold text-slate-400">+91</span>
+                                        <input type="tel" id="bill-customer-contact" placeholder="Enter 10-digit number"
+                                            maxlength="10"
+                                            class="w-full pl-16 pr-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-primary/10 transition-all outline-none text-lg font-mono"
+                                            oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">Billing
+                                    Address</label>
+                                <textarea id="bill-customer-address" rows="3"
+                                    placeholder="Enter customer's residential or correspondence address"
+                                    class="w-full px-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 focus:ring-4 focus:ring-primary/10 transition-all outline-none resize-none text-lg"></textarea>
+                            </div>
+
+                            <div class="border-t border-slate-200 dark:border-slate-800 pt-8">
+                                <h4 class="text-lg font-bold text-slate-800 dark:text-white mb-4">Medicines Details</h4>
+                                <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr
+                                                class="bg-slate-50 dark:bg-slate-800 text-xs uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200 dark:border-slate-700">
+                                                <th class="p-4 text-center w-16">Sr No.</th>
+                                                <th class="p-4 w-1/3">Description</th>
+                                                <th class="p-4 w-32">Expiry Date</th>
+                                                <th class="p-4 text-center w-24">Qty</th>
+                                                <th class="p-4 text-center w-24">Rate</th>
+                                                <th class="p-4 text-right w-32">Amount</th>
+                                                <th class="p-4 text-center w-16">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="billing-items-body"
+                                            class="text-sm font-medium divide-y divide-slate-100 dark:divide-slate-800">
+                                            <!-- Dynamic Rows -->
+                                        </tbody>
+                                        <tfoot>
+                                            <tr class="bg-slate-50 dark:bg-slate-800/50">
+                                                <td colspan="7" class="p-2 text-center">
+                                                    <button type="button" onclick="addBillingRow()"
+                                                        class="text-primary hover:text-blue-600 font-bold text-sm flex items-center justify-center gap-1 mx-auto py-2 px-4 rounded-xl hover:bg-primary/5 transition-all">
+                                                        <span
+                                                            class="material-symbols-outlined text-lg">add_circle</span>
+                                                        Add Medicine
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr
+                                                class="border-t-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800">
+                                                <td colspan="3" class="p-4 text-right">Total Quantity:</td>
+                                                <td id="billing-total-qty" class="p-4 text-center text-primary">0</td>
+                                                <td class="p-4 text-right">Total Amount:</td>
+                                                <td id="billing-total-amount"
+                                                    class="p-4 text-right text-emerald-600 dark:text-emerald-400">0.00
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+
+                                <div
+                                    class="mt-8 p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center gap-8">
+                                    <span
+                                        class="text-base font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary">payments</span>
+                                        Payment Method:
+                                    </span>
+                                    <div class="flex items-center gap-6">
+                                        <label class="flex items-center gap-3 cursor-pointer group">
+                                            <input type="radio" name="payment-method" value="Cash"
+                                                class="w-5 h-5 border-2 border-slate-300 dark:border-slate-600 text-primary focus:ring-primary transition-all cursor-pointer">
+                                            <span
+                                                class="text-sm font-bold text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">Cash</span>
+                                        </label>
+                                        <label class="flex items-center gap-3 cursor-pointer group">
+                                            <input type="radio" name="payment-method" value="UPI"
+                                                class="w-5 h-5 border-2 border-slate-300 dark:border-slate-600 text-primary focus:ring-primary transition-all cursor-pointer">
+                                            <span
+                                                class="text-sm font-bold text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">UPI</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-4 mt-8">
+                                    <button type="button" onclick="generateBill()"
+                                        class="flex-1 bg-primary hover:bg-blue-600 text-white font-bold py-5 rounded-2xl shadow-xl shadow-primary/30 transition-all flex items-center justify-center gap-3 active:scale-95 text-lg">
+                                        <span class="material-symbols-outlined text-2xl">receipt</span>
+                                        Generate Bill
+                                    </button>
+                                    <button type="button" onclick="clearBillForm()"
+                                        class="px-8 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold py-5 rounded-2xl transition-all flex items-center justify-center gap-3 active:scale-95 text-lg">
+                                        <span class="material-symbols-outlined text-2xl">restart_alt</span>
+                                        Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View All Bills Section -->
+        <div id="view-bills-section" class="hidden animate-fade-in">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-4">
+                    <button onclick="showSection('billing')"
+                        class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </button>
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800 dark:text-white">All Generated Bills</h2>
+                        <p class="text-sm text-slate-500 font-medium">Manage your invoice history.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="glass-card rounded-[2.5rem] overflow-hidden shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 dark:bg-slate-800 text-xs uppercase tracking-wider text-slate-500 font-bold border-b border-slate-200 dark:border-slate-700">
+                                <th class="p-6 text-center w-20">Sr No.</th>
+                                <th class="p-6">Invoice No</th>
+                                <th class="p-6">Customer Name</th>
+                                <th class="p-6">Contact No</th>
+                                <th class="p-6 text-right">Total Amount</th>
+                                <th class="p-6">Bill Date</th>
+                                <th class="p-6 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bills-list-body"
+                            class="text-sm font-medium divide-y divide-slate-100 dark:divide-slate-800">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="no-bills-message" class="hidden p-12 text-center text-slate-500">
+                    <span class="material-symbols-outlined text-5xl mb-2 text-slate-300">receipt_long</span>
+                    <p>No bills generated yet.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-800 w-full max-w-md rounded-3xl shadow-2xl p-6 md:p-8 relative overflow-y-auto max-h-[90vh] custom-scrollbar">
+            <button onclick="closeProfileModal()"
+                class="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+
+            <div class="flex flex-col items-center mb-6">
+                <div
+                    class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4 relative group cursor-pointer">
+                    <span class="material-symbols-outlined text-5xl">person</span>
+                    <div
+                        class="absolute inset-0 bg-black/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span class="material-symbols-outlined text-white">edit</span>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold">Edit Pharmacy Profile</h2>
+            </div>
+
+            <form class="space-y-4" id="profile-form">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Pharmacy
+                        Name</label>
+                    <input type="text" id="profile-name" value="{{ user['name'] if user else session['name'] }}"
+                        readonly
+                        class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-500 cursor-not-allowed outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Contact
+                        Number</label>
+                    <input type="tel" id="profile-mobile" placeholder="Enter contact number"
+                        value="{{ user['mobile'] if user and user['mobile'] else '' }}"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email
+                        Address</label>
+                    <input type="email" value="{{ session['email'] }}" readonly
+                        class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-500 cursor-not-allowed">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Business
+                        Address</label>
+                    <textarea rows="2" id="profile-address" placeholder="Enter pharmacy address"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all resize-none">{{ user['address'] if user and user['address'] else '' }}</textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">State</label>
+                        <input type="text" id="profile-state" placeholder="State"
+                            value="{{ user['state'] if user and user['state'] else '' }}"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">City</label>
+                        <input type="text" id="profile-city" placeholder="City"
+                            value="{{ user['city'] if user and user['city'] else '' }}"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Pincode</label>
+                    <input type="text" id="profile-pincode" placeholder="Enter pincode"
+                        value="{{ user['pincode'] if user and user['pincode'] else '' }}"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all">
+                </div>
+
+                <button type="button" onclick="saveProfile()"
+                    class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/30 active:scale-[0.98] transition-all mt-6">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Bill Modal -->
+    <div id="view-bill-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div
+                class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+                <h3 class="text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">receipt_long</span>
+                    Bill Details
+                </h3>
+                <button onclick="document.getElementById('view-bill-modal').classList.add('hidden')"
+                    class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-1" id="view-bill-content">
+                <!-- Dynamic Content -->
+            </div>
+            <div
+                class="p-6 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 bg-slate-50/50 dark:bg-slate-800/50">
+                <button onclick="document.getElementById('view-bill-modal').classList.add('hidden')"
+                    class="px-8 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-all active:scale-95 shadow-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Bill Modal -->
+    <div id="edit-bill-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div
+                class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+                <h3 class="text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-amber-500">edit_document</span>
+                    Edit Invoice #<span id="edit-bill-invoice-no-display"></span>
+                </h3>
+                <button onclick="closeEditBillModal()"
+                    class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="p-8 overflow-y-auto custom-scrollbar flex-1">
+                <form id="edit-bill-form" class="space-y-8">
+                    <input type="hidden" id="edit-bill-invoice-no">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Customer
+                                Name</label>
+                            <input type="text" id="edit-bill-customer-name" placeholder="Name"
+                                class="w-full px-5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Contact
+                                Number</label>
+                            <input type="tel" id="edit-bill-customer-contact" placeholder="10 Digits" maxlength="10"
+                                class="w-full px-5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none font-mono"
+                                oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Address</label>
+                        <textarea id="edit-bill-customer-address" rows="2"
+                            class="w-full px-5 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="border-t border-slate-100 dark:border-slate-800 pt-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="font-bold text-slate-800 dark:text-white">Medicine Items</h4>
+                            <button type="button" onclick="addEditBillRow()"
+                                class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
+                                <span class="material-symbols-outlined text-sm">add_circle</span> Add Item
+                            </button>
+                        </div>
+
+                        <div class="border rounded-xl border-slate-200 dark:border-slate-700 overflow-hidden">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 uppercase">
+                                    <tr>
+                                        <th class="p-3">Medicine</th>
+                                        <th class="p-3 text-center w-24">Expiry</th>
+                                        <th class="p-3 text-center w-20">Qty</th>
+                                        <th class="p-3 text-center w-24">Rate</th>
+                                        <th class="p-3 text-right w-24">Amount</th>
+                                        <th class="p-3 text-center w-12"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="edit-bill-items-body"
+                                    class="divide-y divide-slate-100 dark:divide-slate-800">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                                <tfoot class="bg-slate-50 dark:bg-slate-800/50 font-bold">
+                                    <tr>
+                                        <td colspan="4" class="p-4 text-right text-xs uppercase text-slate-400">Total
+                                            Amount</td>
+                                        <td id="edit-bill-total-amount" class="p-4 text-right text-lg text-primary">
+                                            ₹0.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div
+                        class="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Payment
+                            Method</label>
+                        <div class="flex gap-6">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="edit-payment-method" value="Cash"
+                                    class="w-4 h-4 text-primary">
+                                <span class="text-sm font-bold text-slate-600 dark:text-slate-400">Cash</span>
+                            </label>
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="radio" name="edit-payment-method" value="UPI" class="w-4 h-4 text-primary">
+                                <span class="text-sm font-bold text-slate-600 dark:text-slate-400">UPI</span>
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div
+                class="p-6 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 bg-slate-50/50 dark:bg-slate-800/50">
+                <button onclick="closeEditBillModal()"
+                    class="px-6 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-all">
+                    Cancel
+                </button>
+                <button onclick="saveEditedBill()"
+                    class="px-8 py-3 bg-primary text-white font-bold rounded-xl hover:bg-blue-600 transition-all shadow-lg shadow-primary/20">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Medicine Modal -->
+    <div id="edit-medicine-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-800 w-full max-w-md rounded-3xl shadow-2xl p-6 md:p-8 relative overflow-y-auto max-h-[90vh]">
+            <button onclick="closeEditMedicineModal()"
+                class="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+
+            <div class="mb-6 text-center">
+                <div
+                    class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl">edit_note</span>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Edit Medicine Details</h2>
+                <p class="text-slate-500 text-sm mt-1" id="edit-modal-med-name">Medicine Name</p>
+            </div>
+
+            <form id="edit-medicine-form" class="space-y-4">
+                <input type="hidden" id="edit-med-id">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">MFG Date
+                            (DD-MM-YYYY)</label>
+                        <input type="text" id="edit-mfg-date" placeholder="e.g. 01-05-2024"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">EXP Date
+                            (DD-MM-YYYY)</label>
+                        <input type="text" id="edit-exp-date" placeholder="e.g. 01-05-2026"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Stock</label>
+                        <input type="number" id="edit-stock" placeholder="0"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Price (₹)</label>
+                        <input type="number" id="edit-price" step="0.01" placeholder="0.00"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary outline-none no-spinner">
+                    </div>
+                </div>
+
+                <button type="button" onclick="saveMedicineDetails()"
+                    class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/30 active:scale-[0.98] transition-all mt-6">
+                    Update Record
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Order Details View Modal -->
+    <div id="order-details-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div
+                class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+                <h3 class="text-xl font-black text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">receipt_long</span>
+                    Order Details
+                </h3>
+                <button onclick="document.getElementById('order-details-modal').classList.add('hidden')"
+                    class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-1" id="order-details-content">
+                <!-- Dynamic Content -->
+            </div>
+            <div
+                class="p-6 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 bg-slate-50/50 dark:bg-slate-800/50">
+                <button onclick="document.getElementById('order-details-modal').classList.add('hidden')"
+                    class="px-6 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-all active:scale-95 shadow-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

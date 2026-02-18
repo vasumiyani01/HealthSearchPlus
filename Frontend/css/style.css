@@ -1,0 +1,54 @@
+.glass-nav {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.dark .glass-nav {
+    background: rgba(16, 22, 34, 0.8);
+}
+
+.glass-modal {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+}
+
+.dark .glass-modal {
+    background: rgba(16, 22, 34, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+header {
+    top: 0;
+    z-index: 50;
+}
+
+#top-utility-bar-container {
+    transition: transform 0.3s ease-in-out, opacity 0.2s ease-in-out;
+}
+
+body.scrolled #top-utility-bar-container {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.scrolled header {
+    transform: translateY(-49px);
+}
+
+@media (max-width: 640px) {
+    body.scrolled header {
+        transform: translateY(-56px);
+    }
+}

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>HealthSearch+ | Search. Compare. Care.</title>
+    <link
+        href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23135bec'&gt;&lt;path d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1 15l-4-4 1.41-1.41L11 13.17l5.59-5.59L18 9l-7 7z'/&gt;&lt;/svg&gt;"
+        rel="icon" type="image/svg+xml" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-[#111318] dark:text-white antialiased min-h-screen relative overflow-x-hidden max-w-[100vw] w-full">
+    <div class="flex flex-col min-h-screen w-full max-w-[100vw] overflow-x-hidden">
+        <header class="fixed top-0 left-0 right-0 z-50 transition-transform duration-300 w-full">
+            <div class="w-full flex justify-center py-2 px-4" id="top-utility-bar-container">
+                <div class="w-full max-w-[1200px] bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-[1.5rem] py-3.5 px-4 md:px-8 shadow-sm"
+                    id="top-utility-bar">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 px-2.5 py-1 rounded-xl border border-transparent hover:border-primary/30 transition-all flex-1 sm:flex-none cursor-pointer h-9"
+                            onclick="togglePincodeModal()">
+                            <span class="material-symbols-outlined text-primary !text-lg">location_on</span>
+                            <span class="text-xs font-semibold whitespace-nowrap dark:text-white"
+                                id="pincode-display">380059</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="relative group">
+                                <span
+                                    class="material-symbols-outlined text-gray-400 !text-base absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">language</span>
+                                <select
+                                    class="appearance-none bg-gray-50 dark:bg-gray-800/50 pl-8 pr-8 py-1 rounded-xl border border-transparent hover:border-primary/30 transition-all text-xs font-bold text-gray-600 dark:text-gray-300 cursor-pointer focus:ring-0 focus:border-primary/30 h-9 flex items-center">
+                                    <option value="en">English</option>
+                                </select>
+                                <span
+                                    class="material-symbols-outlined text-gray-400 !text-base absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="w-full flex justify-center py-2 px-4">
+                <nav
+                    class="glass-nav flex items-center justify-between w-full max-w-[1200px] rounded-[1.5rem] border border-white/20 dark:border-white/10 shadow-lg px-4 md:px-8 py-5">
+                    <div class="flex items-center gap-2">
+                        <button
+                            class="md:hidden bg-primary hover:bg-blue-600 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 active:scale-95 text-white text-sm font-bold w-10 h-10 rounded-xl transition-all shadow-md shadow-primary/20 flex items-center justify-center"
+                            onclick="document.getElementById('mobile-menu').classList.remove('hidden')">
+                            <span class="material-symbols-outlined !text-xl">menu</span>
+                        </button>
+                        <a class="flex items-center gap-2" href="{{ url_for('home') }}">
+                            <div class="text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined !text-4xl">health_and_safety</span>
+                            </div>
+                            <h2 class="text-[#111318] dark:text-white text-2xl font-black tracking-tighter">
+                                HealthSearch+</h2>
+                        </a>
+                    </div>
+                    <div class="hidden md:flex items-center gap-4">
+                        <a class="text-lg font-bold text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-all duration-300 hover:-translate-y-1"
+                            href="{{ url_for('home') }}">Home</a>
+                        <a class="text-lg font-bold text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-all duration-300 hover:-translate-y-1"
+                            href="#services">Medicines</a>
+                        <a class="text-lg font-bold text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-all duration-300 hover:-translate-y-1"
+                            href="#services">Pharmacy</a>
+
+                        <a class="text-lg font-bold text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-all duration-300 hover:-translate-y-1"
+                            href="#footer">About Us</a>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            class="bg-primary hover:bg-blue-600 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 active:scale-95 text-white text-sm font-bold w-11 h-11 rounded-xl transition-all shadow-md shadow-primary/20 flex items-center justify-center"
+                            onclick="document.documentElement.classList.toggle('dark')">
+                            <span class="material-symbols-outlined !text-xl dark:hidden">dark_mode</span>
+                            <span class="material-symbols-outlined !text-xl hidden dark:block">light_mode</span>
+                        </button>
+                        <a href="{{ url_for('login') }}"
+                            class="hidden md:flex bg-primary hover:bg-blue-600 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 active:scale-95 text-white text-sm font-bold w-28 h-11 rounded-xl transition-all shadow-md shadow-primary/20 items-center justify-center">
+                            Login
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </header>
+        <main
+            class="flex-1 flex flex-col w-full overflow-hidden pt-[11rem] md:pt-[13.5rem] gap-6 md:gap-10 pb-6 md:pb-10">
+            <section class="px-4 w-full mt-4 sm:mt-0">
+                <div class="max-w-[1200px] mx-auto w-full">
+                    <div
+                        class="relative overflow-hidden rounded-[1.5rem] bg-primary/5 dark:bg-primary/10 px-4 py-6 md:px-8 md:py-10 lg:px-10 lg:py-12 flex flex-col items-center text-center border border-primary/10 w-full">
+                        <div class="absolute inset-0 opacity-10 dark:opacity-20 pointer-events-none"
+                            style="background-image: radial-gradient(#135bec 1px, transparent 1px); background-size: 20px 20px;">
+                        </div>
+                        <div class="relative z-10 w-full max-w-4xl flex flex-col gap-3 md:gap-4 items-center">
+                            <h1
+                                class="text-[#111318] dark:text-white text-3xl sm:text-5xl lg:text-7xl font-black leading-tight tracking-tighter w-full break-words">
+                                Search. Compare. <span class="text-primary">Care.</span>
+                            </h1>
+                            <p
+                                class="text-gray-600 dark:text-gray-300 text-lg md:text-xl font-medium max-w-[700px] px-2">
+                                A Smart Platform to Search Medicines and Pharmacies.
+                            </p>
+                            <div class="w-full max-w-2xl mt-4 px-2">
+                                <a href="{{ url_for('signup') }}"
+                                    class="w-full min-h-[64px] py-4 px-6 bg-primary hover:bg-blue-600 text-white font-black text-lg sm:text-2xl rounded-2xl shadow-xl hover:shadow-primary/30 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 leading-tight">
+                                    <span class="material-symbols-outlined !text-3xl">group_add</span>
+                                    <span>Join the HealthSearch+ Community</span>
+                                </a>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-4 md:gap-8 mt-4 w-full px-4">
+                                <div class="flex w-full justify-center gap-4 sm:w-auto">
+                                    <div
+                                        class="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-400 justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-green-500 !text-lg shrink-0">verified</span>
+                                        Verified Providers
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-400 justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-green-500 !text-lg shrink-0">schedule</span>
+                                        24/7 Availability
+                                    </div>
+                                </div>
+                                <div class="flex w-full justify-center sm:w-auto">
+                                    <div
+                                        class="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-gray-400 justify-center">
+                                        <span
+                                            class="material-symbols-outlined text-green-500 !text-lg shrink-0">encrypted</span>
+                                        Secure Records
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="services" class="px-4 w-full">
+                <div class="max-w-[1200px] mx-auto w-full">
+                    <h2 class="text-2xl md:text-3xl font-extrabold mb-4 px-2 text-[#111318] dark:text-white">Our
+                        Services</h2>
+                    <div class="flex flex-col gap-4 w-full">
+                        <!-- Explore Medicines Section with Grid -->
+                        <div
+                            class="bg-white dark:bg-gray-900 rounded-[1.5rem] px-6 py-8 md:px-10 md:py-10 border border-gray-200 dark:border-gray-800 shadow-sm w-full flex flex-col gap-6">
+                            <div class="flex items-center justify-between gap-4 w-full">
+                                <div class="flex items-center gap-4 md:gap-6 flex-1">
+                                    <div
+                                        class="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-green-100 dark:bg-green-900/40 text-green-600 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined !text-2xl md:!text-3xl">medication</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <h3 class="text-lg md:text-xl font-bold text-[#111318] dark:text-white mb-1">
+                                            Explore
+                                            Medicines</h3>
+                                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed w-full">
+                                            Search
+                                            for prescription medicines and alternatives.</p>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('login') }}"
+                                    class="hidden sm:flex items-center text-primary font-bold text-sm md:text-base shrink-0 group hover:bg-primary/5 px-4 py-2 rounded-xl transition-all">
+                                    <span>View All</span>
+                                    <span
+                                        class="material-symbols-outlined !text-lg ml-1 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </a>
+                            </div>
+
+                            <!-- Medicines Horizontal Scroll -->
+                            <div
+                                class="flex overflow-x-auto pb-4 gap-4 w-full snap-x snap-mandatory scroll-smooth scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+                                {% if medicines %}
+                                {% for med in medicines %}
+                                <a href="{{ url_for('login') }}"
+                                    class="min-w-[calc(40%-0.6rem)] sm:min-w-[calc(28%-0.7rem)] md:min-w-[calc(22%-0.75rem)] lg:min-w-[calc(18%-0.8rem)] flex-shrink-0 group flex flex-col items-center bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer snap-start">
+                                    <div
+                                        class="w-full h-24 sm:h-28 md:h-32 rounded-lg overflow-hidden bg-white dark:bg-gray-700 mb-2 flex items-center justify-center relative">
+                                        {% if med.image %}
+                                        <img src="{{ med.image }}" alt="{{ med.name }}"
+                                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                        {% else %}
+                                        <span
+                                            class="material-symbols-outlined text-gray-300 !text-5xl">medication</span>
+                                        {% endif %}
+                                        <div
+                                            class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
+                                        </div>
+                                    </div>
+                                    <h4
+                                        class="text-sm font-bold text-center text-gray-800 dark:text-gray-200 group-hover:text-primary transition-colors line-clamp-2 min-h-[2.5em]">
+                                        {{ med.name }}</h4>
+                                </a>
+                                {% endfor %}
+                                {% else %}
+                                <div class="w-full text-center py-4 text-gray-500">No medicines available at the
+                                    moment.</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Mobile View All (visible only on small screens) -->
+                            <a href="{{ url_for('login') }}"
+                                class="flex sm:hidden items-center justify-center text-primary font-bold text-sm w-full group hover:bg-primary/5 px-4 py-3 rounded-xl transition-all border border-gray-100 dark:border-gray-800">
+                                <span>View All Medicines</span>
+                                <span
+                                    class="material-symbols-outlined !text-lg ml-1 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            </a>
+                        </div>
+                        <!-- Explore Pharmacies Section -->
+                        <div
+                            class="bg-white dark:bg-gray-900 rounded-[1.5rem] px-6 py-8 md:px-10 md:py-10 border border-gray-200 dark:border-gray-800 shadow-sm w-full flex flex-col gap-6">
+                            <div class="flex items-center justify-between gap-4 w-full">
+                                <div class="flex items-center gap-4 md:gap-6 flex-1">
+                                    <div
+                                        class="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined !text-2xl md:!text-3xl">storefront</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <h3 class="text-lg md:text-xl font-bold text-[#111318] dark:text-white mb-1">
+                                            Explore
+                                            Pharmacies</h3>
+                                        <p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed w-full">
+                                            Find trusted local pharmacies with the best prices.</p>
+                                    </div>
+                                </div>
+                                <a href="{{ url_for('login') }}"
+                                    class="hidden sm:flex items-center text-primary font-bold text-sm md:text-base shrink-0 group hover:bg-primary/5 px-4 py-2 rounded-xl transition-all">
+                                    <span>View All</span>
+                                    <span
+                                        class="material-symbols-outlined !text-lg ml-1 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </a>
+                            </div>
+
+                            <!-- Pharmacies Horizontal Scroll -->
+                            <div id="pharmacies-container"
+                                class="flex overflow-x-auto pb-4 gap-4 w-full snap-x snap-mandatory scroll-smooth scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
+                                {% if pharmacies %}
+                                {% for pharmacy in pharmacies %}
+                                <a href="{{ url_for('login') }}"
+                                    class="min-w-[calc(40%-0.6rem)] sm:min-w-[calc(28%-0.7rem)] md:min-w-[calc(22%-0.75rem)] lg:min-w-[calc(18%-0.8rem)] flex-shrink-0 group flex flex-col items-center bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer snap-start">
+                                    <div
+                                        class="w-full h-24 sm:h-28 md:h-32 rounded-lg overflow-hidden bg-white dark:bg-gray-700 mb-2 flex items-center justify-center relative">
+                                        <span class="material-symbols-outlined text-gray-300 !text-5xl">store</span>
+                                        <div
+                                            class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300">
+                                        </div>
+                                    </div>
+                                    <h4
+                                        class="text-sm font-bold text-center text-gray-800 dark:text-gray-200 group-hover:text-primary transition-colors line-clamp-1">
+                                        {{ pharmacy.name }}</h4>
+                                    <p class="text-xs text-gray-500 text-center line-clamp-1 w-full mt-1">
+                                        {{ pharmacy.city }} - {{ pharmacy.pincode }}
+                                    </p>
+                                </a>
+                                {% endfor %}
+                                {% else %}
+                                <div class="w-full text-center py-4 text-gray-500">No pharmacies found at Pincode:
+                                    380059.</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Mobile View All -->
+                            <a href="{{ url_for('login') }}"
+                                class="flex sm:hidden items-center justify-center text-primary font-bold text-sm w-full group hover:bg-primary/5 px-4 py-3 rounded-xl transition-all border border-gray-100 dark:border-gray-800">
+                                <span>View All Pharmacies</span>
+                                <span
+                                    class="material-symbols-outlined !text-lg ml-1 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+            <section class="px-4 w-full">
+                <div
+                    class="max-w-[1200px] mx-auto w-full bg-white dark:bg-gray-900/40 rounded-[1.5rem] p-6 md:p-8 border border-gray-100 dark:border-gray-800/50 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 items-center w-full">
+                        <div class="flex flex-col gap-3 md:gap-4">
+                            <h2 class="text-2xl md:text-4xl font-black text-[#111318] dark:text-white leading-tight">
+                                Find trusted medical services <span class="text-primary">right where you are.</span>
+                            </h2>
+                            <p class="text-base md:text-lg text-gray-600 dark:text-gray-400">
+                                HealthSearch+ connects you with a network of certified healthcare professionals. Whether
+                                you need an emergency medicine delivery or a specialist consultation, we've got you
+                                covered.
+                            </p>
+                            <div class="flex flex-col gap-2">
+                                <div class="flex items-start gap-3">
+                                    <div class="p-1 rounded-full bg-green-100 text-green-600 shrink-0">
+                                        <span class="material-symbols-outlined !text-sm">check</span>
+                                    </div>
+                                    <p class="text-sm font-semibold">100% Verified Medical Practitioners</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="p-1 rounded-full bg-green-100 text-green-600 shrink-0">
+                                        <span class="material-symbols-outlined !text-sm">check</span>
+                                    </div>
+                                    <p class="text-sm font-semibold">Real-time pharmacy availability tracking</p>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="p-1 rounded-full bg-green-100 text-green-600 shrink-0">
+                                        <span class="material-symbols-outlined !text-sm">check</span>
+                                    </div>
+                                    <p class="text-sm font-semibold">Secure and private health records</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative w-full">
+                            <div
+                                class="w-full aspect-square rounded-[1.5rem] overflow-hidden bg-gray-200 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xl">
+                                <div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent"></div>
+                                <img alt="Doctor using a digital tablet for consultation"
+                                    class="w-full h-full object-cover"
+                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmmnZIpWqkKKOuvP-kb0mm33ZL7Nf5WrMzZ5hgOQ-_hZUeSybu1vPR6wkOsAlRkSDyx7IReve7a7g_yKyGQ_6jsG2I0MJKZIpWGfDygfTdZWCr27ijgjcq_pVCiKMozcLiOfxY2v2etemZsk9t5gp4m2Feijpvf_vmE68oheMHk4MMh9II3Qq7RF3K6OuphW6zLQSdAapTr7oSu-ymD1vPXiStsDOA87uNrCI8CYCxk94boGDNqt4kNuyX9uumCzPiwoyUHHHR86I" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer id="footer" class="w-full px-4 pb-6 md:pb-10 bg-transparent border-t-0">
+            <div
+                class="max-w-[1200px] mx-auto bg-white/90 dark:bg-gray-900/90 backdrop-blur-md rounded-[1.5rem] shadow-xl border border-gray-200 dark:border-gray-800 p-6 md:p-8 w-full">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-12 w-full">
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center gap-2">
+                            <div class="text-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined !text-3xl">health_and_safety</span>
+                            </div>
+                            <h2 class="text-xl font-extrabold tracking-tight">HealthSearch+</h2>
+                        </div>
+                        <p class="text-gray-500 text-sm leading-relaxed">
+                            Connecting you with trusted healthcare services since 2026. Your health journey, simplified
+                            through technology.
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-3">Quick Links</h4>
+                        <ul class="flex flex-col gap-2 text-sm text-gray-500 dark:text-gray-400">
+
+                            <li><a class="hover:text-primary transition-colors" href="#">Search Medicines</a></li>
+                            <li><a class="hover:text-primary transition-colors" href="#">Find Pharmacies</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-3">About Us</h4>
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center gap-3 text-sm text-gray-900 dark:text-white group">
+                                <span class="material-symbols-outlined !text-2xl shrink-0">phone</span>
+                                <span class="font-semibold text-gray-500 dark:text-gray-400">+91 9601070101</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm text-gray-900 dark:text-white group">
+                                <span class="material-symbols-outlined !text-2xl shrink-0">mail</span>
+                                <span
+                                    class="font-semibold text-gray-500 dark:text-gray-400">healthsearchplus@gmail.com</span>
+                            </div>
+                            <div class="flex items-center gap-4 mt-1">
+                                <a class="text-black dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
+                                    href="https://www.facebook.com/vasumiyani01" target="_blank"
+                                    rel="noopener noreferrer" title="Facebook">
+                                    <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z">
+                                        </path>
+                                    </svg>
+                                </a>
+                                <a class="text-black dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
+                                    href="https://www.instagram.com/vasumiyani01" target="_blank"
+                                    rel="noopener noreferrer" title="Instagram">
+                                    <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z">
+                                        </path>
+                                    </svg>
+                                </a>
+                                <a class="text-black dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
+                                    href="https://x.com/vasumiyani01" target="_blank" rel="noopener noreferrer"
+                                    title="X">
+                                    <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z">
+                                        </path>
+                                    </svg>
+                                </a>
+                                <a class="text-black dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
+                                    href="https://wa.me/919601070101?text=Hello%20HealthSearch%2B%20Support%20Team%2C%0AI%20need%20support%20regarding%20your%20services.%20Please%20guide%20me."
+                                    target="_blank" rel="noopener noreferrer" title="WhatsApp">
+                                    <svg class="h-6 w-6 fill-current" viewBox="0 0 24 24"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.414 0 .004 5.411.002 12.048c0 2.12.54 4.19 1.566 6.02L0 24l6.125-1.606a11.848 11.848 0 005.922 1.577h.005c6.632 0 12.042-5.411 12.045-12.048a11.82 11.82 0 00-3.535-8.414z">
+                                        </path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800 text-center text-xs text-gray-500">
+                    © Connecting you since 2026 HealthSearch+. All rights reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+    <div class="hidden fixed inset-0 z-[100]" id="mobile-menu">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            onclick="document.getElementById('mobile-menu').classList.add('hidden')"></div>
+        <div
+            class="absolute left-0 top-0 h-full w-[280px] bg-white dark:bg-gray-900 shadow-2xl flex flex-col p-6 transition-transform duration-300">
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-2">
+                    <div class="text-primary flex items-center justify-center">
+                        <span class="material-symbols-outlined !text-3xl">health_and_safety</span>
+                    </div>
+                    <h2 class="text-[#111318] dark:text-white text-lg font-extrabold leading-tight tracking-tight">
+                        HealthSearch+</h2>
+                </div>
+                <button class="p-2 text-gray-500 hover:text-red-500 transition-colors"
+                    onclick="document.getElementById('mobile-menu').classList.add('hidden')">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <nav class="flex flex-col gap-4">
+                <a class="text-[#111318] dark:text-gray-200 text-2xl font-bold hover:text-primary dark:hover:text-primary transition-all duration-300 hover:translate-x-2"
+                    href="{{ url_for('home') }}">Home</a>
+                <a class="text-[#111318] dark:text-gray-200 text-2xl font-bold hover:text-primary dark:hover:text-primary transition-all duration-300 hover:translate-x-2"
+                    href="#services">Medicines</a>
+                <a class="text-[#111318] dark:text-gray-200 text-2xl font-bold hover:text-primary dark:hover:text-primary transition-all duration-300 hover:translate-x-2"
+                    href="#services">Pharmacy</a>
+
+                <a class="text-[#111318] dark:text-gray-200 text-2xl font-bold hover:text-primary dark:hover:text-primary transition-all duration-300 hover:translate-x-2"
+                    href="#footer">About Us</a>
+                <div class="pt-4 mt-2">
+                    <a href="{{ url_for('login') }}"
+                        class="w-full bg-primary hover:bg-blue-600 hover:brightness-110 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30 active:scale-95 transition-all text-white text-lg font-bold py-3 rounded-xl shadow-md shadow-primary/20 flex items-center justify-center">
+                        Login
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <div aria-labelledby="pincode-modal-title" aria-modal="true" class="fixed inset-0 z-[120] hidden" id="pincode-modal"
+        role="dialog">
+        <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" onclick="togglePincodeModal()">
+        </div>
+        <div
+            class="fixed inset-0 z-10 w-screen overflow-y-auto pointer-events-none flex items-center justify-center p-4">
+            <div
+                class="relative transform overflow-hidden rounded-[1.5rem] bg-white dark:bg-gray-900 shadow-2xl transition-all w-full max-w-[320px] pointer-events-auto p-6 border border-gray-100 dark:border-gray-800">
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-extrabold text-[#111318] dark:text-white" id="pincode-modal-title">
+                            Select Location</h3>
+                        <button class="text-gray-400 hover:text-gray-600 transition-colors"
+                            onclick="togglePincodeModal()">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input
+                            class="w-full pl-4 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent text-gray-900 dark:text-white placeholder-gray-400 font-bold text-center text-lg"
+                            id="pincode-input" maxlength="6" placeholder="Enter Pincode" type="text" value="380059"
+                            oninput="this.value = this.value.replace(/[^0-9]/g, '')" inputmode="numeric" />
+                    </div>
+                    <button
+                        class="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition-all active:scale-95 shadow-lg shadow-primary/30"
+                        onclick="applyPincode()">
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+
+</html>
